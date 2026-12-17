@@ -1,0 +1,40 @@
+services:
+  koreagent:
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: "${NPM_REGISTRY:-https://registry.npmmirror.com}"
+        PIP_INDEX: "${PIP_INDEX:-https://mirrors.aliyun.com/pypi/simple}"
+    image: koreagent:local
+    container_name: koreagent
+    ports:
+      # 只绑定宿主机回环地址：公网无法直连，宿主机上的 Nginx 或 SSH 隧道才能访问。
+      - "127.0.0.1:8765:8765"
+    environment:
+      KORENEXT_PROVIDER: "${KORENEXT_PROVIDER:-openai}"
+      KORENEXT_MODEL: "${KORENEXT_MODEL:-gpt-4.1-mini}"
+      KORENEXT_API_KEY: "${KORENEXT_API_KEY:-}"
+      KORENEXT_BASE_URL: "${KORENEXT_BASE_URL:-https://api.openai.com/v1}"
+      # 浏览器 WebSocket 的 Origin 白名单；通过隧道访问保持默认，用域名/公网 IP 访问时必须追加。
+      KORENEXT_ALLOWED_ORIGINS: "${KORENEXT_ALLOWED_ORIGINS:-http://localhost:8765,http://127.0.0.1:8765}"
+      KORENEXT_SEARCH_PROVIDER: "${KORENEXT_SEARCH_PROVIDER:-auto}"
+      KORENEXT_TAVILY_API_KEY: "${KORENEXT_TAVILY_API_KEY:-}"
+      KORENEXT_MAX_STEPS: "${KORENEXT_MAX_STEPS:-12}"
+      # Linux 容器里没有 macOS Seatbelt，默认由容器充当沙箱直接执行 shell。
+      KORENEXT_HOST_SHELL: "${KORENEXT_HOST_SHELL:-true}"
+      TZ: "${TZ:-Asia/Shanghai}"
+    volumes:
+      - koreagent_data:/var/lib/koreagent/data
+      - koreagent_workspace:/var/lib/koreagent/workspace
+      - koreagent_skills:/var/lib/koreagent/skills
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  koreagent_data:
+  koreagent_workspace:
+  koreagent_skills:

@@ -1,0 +1,37 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+*.pfx
+
+# Agent data, output and local work
+.koreagent-next/
+workspace/
+runs/
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.zip
+*.tgz
+
+# Build and developer tools
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+dist-electron/
+*.tsbuildinfo
+coverage/
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
